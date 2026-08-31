@@ -1,6 +1,6 @@
 {
   "domain": "ecocito",
-  "name": "ecocito",
+  "name": "Ecocito",
   "codeowners": ["@rclsilver"],
   "config_flow": true,
   "documentation": "https://github.com/rclsilver/home-assistant-ecocito",
