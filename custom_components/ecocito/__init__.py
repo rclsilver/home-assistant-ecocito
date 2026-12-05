@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DOMAIN, CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 
 from .client import CollectionType, EcocitoClient
 from .const import CONF_HISTORY_YEARS, DEFAULT_HISTORY_YEARS
@@ -17,6 +18,7 @@ from .coordinator import (
     CollectionTypesDataUpdateCoordinator,
     WasteDepotVisitsDataUpdateCoordinator,
 )
+from .errors import EcocitoError, InvalidAuthenticationError
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
@@ -58,17 +60,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: EcocitoConfigEntry) -> b
         entry.data[CONF_USERNAME],
         entry.data[CONF_PASSWORD],
     )
-    await client.authenticate()
-
     history_years = int(entry.options.get(CONF_HISTORY_YEARS, DEFAULT_HISTORY_YEARS))
     time_zone = ZoneInfo(hass.config.time_zone)
     current_year = datetime.now(tz=time_zone).year
 
-    # Discover all collection types from the Ecocito page. This replaces the
-    # previous hardcoded garbage (15) / recycling (16) type IDs.
-    collection_types: list[CollectionType] = await client.get_collection_types()
+    try:
+        await client.authenticate()
 
-    addresses = await client.get_addresses(current_year, collection_types)
+        # Discover all collection types from the Ecocito page. This replaces the
+        # previous hardcoded garbage (15) / recycling (16) type IDs.
+        collection_types: list[CollectionType] = await client.get_collection_types()
+
+        addresses = await client.get_addresses(current_year, collection_types)
+    except InvalidAuthenticationError as ex:
+        raise ConfigEntryError(ex) from ex
+    except (EcocitoError, TimeoutError) as ex:
+        # Ecocito unreachable, too slow or answering unexpectedly: let Home
+        # Assistant retry the setup later instead of leaving the entry failed.
+        raise ConfigEntryNotReady(ex) from ex
     if not addresses:
         addresses = [None]
 

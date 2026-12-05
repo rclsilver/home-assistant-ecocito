@@ -146,6 +146,7 @@ entities:
 
 - Les données sont rafraîchies toutes les **5 minutes**
 - En cas d'erreur réseau, l'intégration réessaie jusqu'à 3 fois automatiquement
+- Si Ecocito est injoignable au démarrage de Home Assistant, la configuration est retentée automatiquement
 - Si la session expire, une ré-authentification automatique est tentée
 
 ### Un nouveau type de collecte n'apparaît pas
