@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
+from zoneinfo import ZoneInfo
 
 import pytest
 from homeassistant.exceptions import ConfigEntryAuthFailed
@@ -13,6 +14,7 @@ from custom_components.ecocito.client import CollectionEvent, CollectionType
 from custom_components.ecocito.coordinator import (
     CollectionEventsDataUpdateCoordinator,
     CollectionTypesDataUpdateCoordinator,
+    WasteDepotVisitsDataUpdateCoordinator,
 )
 from custom_components.ecocito.errors import (
     CannotConnectError,
@@ -144,3 +146,54 @@ async def test_collection_types_coordinator_types_changed(
 
     assert result == new_types
     mock_create_task.assert_called_once()
+
+
+@pytest.mark.parametrize("year_offset", [0, -1])
+async def test_collection_events_coordinator_period_start(
+    hass: object, mock_client: MagicMock, year_offset: int
+) -> None:
+    """period_start is January 1st (local time) of the year that was fetched."""
+    coordinator = CollectionEventsDataUpdateCoordinator(
+        hass, mock_client, _COLLECTION_TYPE, year_offset
+    )
+    assert coordinator.period_start is None
+
+    await coordinator._async_update_data()
+
+    time_zone = ZoneInfo(hass.config.time_zone)
+    year = datetime.now(tz=time_zone).year + year_offset
+    assert coordinator.period_start == datetime(year, 1, 1, tzinfo=time_zone)
+    mock_client.get_collection_events.assert_awaited_once_with(
+        _COLLECTION_TYPE.id, year
+    )
+
+
+async def test_waste_depot_coordinator_period_start(
+    hass: object, mock_client: MagicMock
+) -> None:
+    """period_start is January 1st (local time) of the year that was fetched."""
+    coordinator = WasteDepotVisitsDataUpdateCoordinator(hass, mock_client, 0)
+    await coordinator._async_update_data()
+
+    time_zone = ZoneInfo(hass.config.time_zone)
+    year = datetime.now(tz=time_zone).year
+    assert coordinator.period_start == datetime(year, 1, 1, tzinfo=time_zone)
+
+
+async def test_period_start_kept_when_fetch_fails(
+    hass: object, mock_client: MagicMock
+) -> None:
+    """A failed fetch keeps the period of the data that is still shown."""
+    coordinator = CollectionEventsDataUpdateCoordinator(
+        hass, mock_client, _COLLECTION_TYPE, 0
+    )
+    previous = datetime(2020, 1, 1, tzinfo=UTC)
+    coordinator.period_start = previous
+    mock_client.get_collection_events = AsyncMock(
+        side_effect=CannotConnectError("network error")
+    )
+
+    with pytest.raises(UpdateFailed):
+        await coordinator._async_update_data()
+
+    assert coordinator.period_start == previous

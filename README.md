@@ -84,6 +84,8 @@ Pour chaque type de collecte et chaque adresse de votre compte, les capteurs sui
 | Poids de la dernière collecte `<type>` | kg | Poids lors de la dernière collecte |
 | Nombre de visites en déchetterie | — | Nombre de visites effectuées |
 
+Les nombres et poids totaux repartent de zéro le 1er janvier ; ils indiquent ce début d'année (`last_reset`) pour que les statistiques à long terme ne l'enregistrent pas comme une baisse.
+
 ### Années précédentes _(suffixées `(N-n)`, selon la configuration)_
 
 | Entité | Unité |

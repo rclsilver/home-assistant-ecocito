@@ -243,6 +243,19 @@ class EcocitoSensor[T](EcocitoEntity[T], SensorEntity):
         return self.entity_description.value_fn(self.coordinator.data)
 
     @property
+    def last_reset(self) -> datetime | None:
+        """
+        Return when the total was last reset.
+
+        Totals are counted per calendar year: they restart on January 1st.
+        Exposing it lets the recorder start a new cycle instead of recording
+        the drop to 0 as a negative change in the long-term statistics.
+        """
+        if self.entity_description.state_class != SensorStateClass.TOTAL:
+            return None
+        return self.coordinator.period_start
+
+    @property
     def extra_state_attributes(self) -> dict[str, datetime | None] | None:
         """Return the state attributes of the sensor."""
         return {
