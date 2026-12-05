@@ -92,6 +92,8 @@ Pour chaque type de collecte et chaque adresse de votre compte, les capteurs sui
 | Poids total collecté `<type>` (N-n) | kg |
 | Nombre de visites en déchetterie (N-n) | — |
 
+Les années passées étant closes, ces capteurs n'ont pas de classe d'état : ils ne génèrent pas de statistiques à long terme.
+
 ### IDs d'entités
 
 Les IDs sont toujours générés en **anglais**, quelle que soit la langue de votre instance HA.  

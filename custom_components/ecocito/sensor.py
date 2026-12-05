@@ -174,6 +174,8 @@ def _build_collection_type_sensor_descriptions(
     )
     count_n_key = f"{type_key}_count_n"
     total_n_key = f"{type_key}_total_n"
+    # Past years are closed: no state_class, so the recorder does not compile
+    # long-term statistics for values that no longer change.
     return [
         EcocitoSensorEntityDescription(
             key=f"collection_count_{type_id}_n{n}",
@@ -183,7 +185,6 @@ def _build_collection_type_sensor_descriptions(
             value_fn=get_count,
             last_updated_fn=get_latest_date,
             icon=icon,
-            state_class=SensorStateClass.TOTAL,
         ),
         EcocitoSensorEntityDescription(
             key=f"collection_total_{type_id}_n{n}",
@@ -194,7 +195,6 @@ def _build_collection_type_sensor_descriptions(
             value_fn=get_event_collections_weight,
             last_updated_fn=get_latest_date,
             native_unit_of_measurement=UnitOfMass.KILOGRAMS,
-            state_class=SensorStateClass.TOTAL,
             suggested_display_precision=0,
         ),
     ]
@@ -227,7 +227,6 @@ def _build_waste_depot_sensor_descriptions(
             icon="mdi:car",
             value_fn=get_count,
             last_updated_fn=get_latest_date,
-            state_class=SensorStateClass.TOTAL,
         ),
     ]
 
