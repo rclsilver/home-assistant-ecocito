@@ -144,7 +144,8 @@ entities:
 
 ### Les données ne se mettent pas à jour
 
-- Les données sont rafraîchies toutes les **5 minutes**
+- Les données de l'année en cours sont rafraîchies toutes les **6 heures**, celles des années précédentes une fois par jour
+- Pour forcer une mise à jour, ou la faire à heure fixe, appelez l'action `homeassistant.update_entity` sur un capteur Ecocito (par exemple depuis une automatisation)
 - En cas d'erreur réseau, l'intégration réessaie jusqu'à 3 fois automatiquement
 - Si la session expire, une ré-authentification automatique est tentée
 
@@ -302,7 +303,8 @@ entities:
 
 ### Les données ne se mettent pas à jour
 
-- Les données sont rafraîchies toutes les **5 minutes**
+- Les données de l'année en cours sont rafraîchies toutes les **6 heures**, celles des années précédentes une fois par jour
+- Pour forcer une mise à jour, ou la faire à heure fixe, appelez l'action `homeassistant.update_entity` sur un capteur Ecocito (par exemple depuis une automatisation)
 - En cas d'erreur réseau, l'intégration réessaie jusqu'à 3 fois automatiquement
 - Si la session expire, une ré-authentification automatique est tentée
 

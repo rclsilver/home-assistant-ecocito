@@ -2,9 +2,15 @@
 
 import logging
 from dataclasses import dataclass
+from datetime import timedelta
 
 DOMAIN = "ecocito"
 LOGGER = logging.getLogger(__package__)
+
+# Polling: collections are recorded at most a few times a week, and past
+# years no longer change.
+CURRENT_YEAR_UPDATE_INTERVAL = timedelta(hours=6)
+PAST_YEARS_UPDATE_INTERVAL = timedelta(days=1)
 
 # Config Flow / Options Flow
 

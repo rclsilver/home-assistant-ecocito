@@ -12,8 +12,20 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import CollectionEvent, CollectionType, EcocitoClient, WasteDepotVisit
-from .const import DOMAIN, LOGGER
+from .const import (
+    CURRENT_YEAR_UPDATE_INTERVAL,
+    DOMAIN,
+    LOGGER,
+    PAST_YEARS_UPDATE_INTERVAL,
+)
 from .errors import CannotConnectError, EcocitoError, InvalidAuthenticationError
+
+
+def _update_interval(year_offset: int) -> timedelta:
+    """Return the polling interval for the data of the given year."""
+    if year_offset == 0:
+        return CURRENT_YEAR_UPDATE_INTERVAL
+    return PAST_YEARS_UPDATE_INTERVAL
 
 
 class EcocitoDataUpdateCoordinator[T: list](DataUpdateCoordinator[T], ABC):
@@ -25,13 +37,14 @@ class EcocitoDataUpdateCoordinator[T: list](DataUpdateCoordinator[T], ABC):
         self,
         hass: HomeAssistant,
         client: EcocitoClient,
+        update_interval: timedelta = CURRENT_YEAR_UPDATE_INTERVAL,
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
             hass=hass,
             logger=LOGGER,
             name=DOMAIN,
-            update_interval=timedelta(minutes=5),
+            update_interval=update_interval,
         )
         self.client = client
         self._time_zone = ZoneInfo(hass.config.time_zone)
@@ -68,7 +81,7 @@ class CollectionEventsDataUpdateCoordinator(
         location: str | None = None,
     ) -> None:
         """Initialize the coordinator."""
-        super().__init__(hass, client)
+        super().__init__(hass, client, _update_interval(year_offset))
         self.collection_type = collection_type
         self._year_offset = year_offset
         self._location = location
@@ -131,7 +144,7 @@ class WasteDepotVisitsDataUpdateCoordinator(
         self, hass: HomeAssistant, client: EcocitoClient, year_offset: int
     ) -> None:
         """Initialize the coordinator."""
-        super().__init__(hass, client)
+        super().__init__(hass, client, _update_interval(year_offset))
         self._year_offset = year_offset
 
     async def _fetch_data(self) -> list[WasteDepotVisit]:
