@@ -22,7 +22,11 @@ from homeassistant.helpers.selector import (
 
 from .client import EcocitoClient
 from .const import CONF_HISTORY_YEARS, DEFAULT_HISTORY_YEARS, DOMAIN
-from .errors import CannotConnectError, InvalidAuthenticationError
+from .errors import (
+    CannotConnectError,
+    InvalidAuthenticationError,
+    InvalidDomainError,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -90,6 +94,8 @@ class EcocitoConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 await validate_input(self.hass, user_input)
+            except InvalidDomainError:
+                errors[CONF_DOMAIN] = "invalid_domain"
             except CannotConnectError:
                 errors["base"] = "cannot_connect"
             except InvalidAuthenticationError:

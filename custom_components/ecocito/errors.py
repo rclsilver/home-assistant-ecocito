@@ -13,3 +13,7 @@ class CannotConnectError(EcocitoError):
 
 class InvalidAuthenticationError(EcocitoError):
     """Error to indicate there is invalid auth."""
+
+
+class InvalidDomainError(EcocitoError):
+    """Error to indicate the Ecocito domain is not valid."""

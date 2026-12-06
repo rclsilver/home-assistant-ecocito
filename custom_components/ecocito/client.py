@@ -22,10 +22,17 @@ from .const import (
     ECOCITO_WASTE_DEPOSIT_ENDPOINT,
     LOGGER,
 )
-from .errors import CannotConnectError, EcocitoError, InvalidAuthenticationError
+from .errors import (
+    CannotConnectError,
+    EcocitoError,
+    InvalidAuthenticationError,
+    InvalidDomainError,
+)
 
 _MAX_RETRIES = 3
 _HTTP_TIMEOUT = aiohttp.ClientTimeout(total=30)
+# An Ecocito domain is a single DNS label, such as "69" in 69.ecocito.com.
+_SUBDOMAIN_RE = re.compile(r"[a-z0-9-]+", re.IGNORECASE)
 
 
 @dataclass(kw_only=True, slots=True)
@@ -63,7 +70,13 @@ class EcocitoClient:
 
     def __init__(self, domain: str, username: str, password: str) -> None:
         """Init the Ecocito client."""
-        self._domain = domain.split(".", maxsplit=1)[0]
+        self._domain = domain.strip().split(".", maxsplit=1)[0]
+        # The domain becomes the host of every request, credentials included:
+        # anything but a plain label ("a/b", "[::1]:8443/"...) could send
+        # them to another host.
+        if not _SUBDOMAIN_RE.fullmatch(self._domain):
+            msg = f"Invalid Ecocito domain: {domain!r}"
+            raise InvalidDomainError(msg)
         self._username = username
         self._password = password
         self._cookies = aiohttp.CookieJar()
