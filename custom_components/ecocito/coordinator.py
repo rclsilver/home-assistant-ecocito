@@ -35,6 +35,9 @@ class EcocitoDataUpdateCoordinator[T: list](DataUpdateCoordinator[T], ABC):
         )
         self.client = client
         self._time_zone = ZoneInfo(hass.config.time_zone)
+        # Start of the year the current data was fetched for (None until the
+        # first successful fetch, or for coordinators not tied to a year).
+        self.period_start: datetime | None = None
 
     async def _async_update_data(self) -> T:
         """Get the latest data from Ecocito."""
@@ -52,6 +55,10 @@ class EcocitoDataUpdateCoordinator[T: list](DataUpdateCoordinator[T], ABC):
     async def _fetch_data(self) -> T:
         """Fetch the actual data."""
         raise NotImplementedError
+
+    def _year_start(self, year: int) -> datetime:
+        """Return January 1st, 00:00 of the given year, in the local time zone."""
+        return datetime(year, 1, 1, tzinfo=self._time_zone)
 
 
 class CollectionEventsDataUpdateCoordinator(
@@ -75,12 +82,14 @@ class CollectionEventsDataUpdateCoordinator(
 
     async def _fetch_data(self) -> list[CollectionEvent]:
         """Fetch the data."""
+        year = datetime.now(tz=self._time_zone).year + self._year_offset
         events = await self.client.get_collection_events(
             self.collection_type.id,
-            datetime.now(tz=self._time_zone).year + self._year_offset,
+            year,
         )
         if self._location is not None:
             events = [e for e in events if e.location == self._location]
+        self.period_start = self._year_start(year)
         return events
 
 
@@ -136,6 +145,7 @@ class WasteDepotVisitsDataUpdateCoordinator(
 
     async def _fetch_data(self) -> list[WasteDepotVisit]:
         """Fetch the data."""
-        return await self.client.get_waste_depot_visits(
-            datetime.now(tz=self._time_zone).year + self._year_offset
-        )
+        year = datetime.now(tz=self._time_zone).year + self._year_offset
+        visits = await self.client.get_waste_depot_visits(year)
+        self.period_start = self._year_start(year)
+        return visits
