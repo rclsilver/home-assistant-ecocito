@@ -12,6 +12,7 @@
     "error": {
       "cannot_connect": "Impossible de se connecter à Ecocito",
       "invalid_auth": "Erreur d'authentification",
+      "invalid_domain": "Domaine Ecocito invalide : saisissez ce qui précède .ecocito.com (ex. 69 ou 69.ecocito.com)",
       "unknown": "Erreur inconnue"
     },
     "abort": {
